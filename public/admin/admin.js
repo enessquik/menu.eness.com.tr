@@ -5,10 +5,12 @@ const listEl = $("list");
 
 let items = [];
 let today = "";
-let range = "today";
+let range = "all";
 let tables = [];     // tanımlı masalar
 let logo = "";       // QR logosu (data URL)
 let menuUrl = "";    // QR'ın açacağı adres
+let menuData = null; // düzenlenen menü
+let menuDirty = false;
 
 const STATUS_LABEL = { bekliyor: "Bekliyor", onaylandi: "Onaylandı", iptal: "İptal" };
 
@@ -44,6 +46,7 @@ async function load() {
     show(true);
     render();
     renderTablesView(false);
+    if (menuData === null) loadMenu().catch(() => {});
   } catch (e) {
     if (e.message !== "auth") alert(e.message);
   }
@@ -79,12 +82,17 @@ function render() {
     return true;
   });
 
-  // Bugün/yaklaşan: en yakın üstte. Geçmiş/tümü: en yeni üstte.
-  const asc = range === "today" || range === "upcoming";
+  // Bugün/yaklaşan: en yakın üstte. Geçmiş: en yeni üstte.
+  // Tümü: önce bugünden itibaren gelenler (en yakın üstte), ardından geçmişler (en yeni üstte).
   rows.sort((a, b) => {
     const ka = a.date + a.time;
     const kb = b.date + b.time;
-    return asc ? ka.localeCompare(kb) : kb.localeCompare(ka);
+    if (range === "today" || range === "upcoming") return ka.localeCompare(kb);
+    if (range === "past") return kb.localeCompare(ka);
+    const fa = a.date >= today;
+    const fb = b.date >= today;
+    if (fa !== fb) return fa ? -1 : 1;
+    return fa ? ka.localeCompare(kb) : kb.localeCompare(ka);
   });
 
   $("count").textContent = rows.length + " rezervasyon" +
@@ -220,7 +228,148 @@ document.getElementById("views").addEventListener("click", (e) => {
   if (!b) return;
   document.querySelectorAll("#views button").forEach((x) => x.classList.toggle("active", x === b));
   $("viewRes").hidden = b.dataset.view !== "res";
+  $("viewMenu").hidden = b.dataset.view !== "menu";
   $("viewTables").hidden = b.dataset.view !== "tables";
+});
+
+// ---- Menü düzenleme ----
+async function loadMenu() {
+  const j = await api("GET", null, "/api/admin/menu");
+  let m = j.menu;
+  if (!Array.isArray(m)) {
+    // Panelden hiç kaydedilmemişse varsayılan menüden başla
+    const r = await fetch("/menu-default.json");
+    m = r.ok ? await r.json() : [];
+  }
+  menuData = m.map((k) => ({
+    kategori: k.kategori,
+    urunler: (k.urunler || []).map((u) => ({ ad: u.ad, aciklama: u.aciklama || "", fiyat: String(u.fiyat) }))
+  }));
+  setMenuDirty(false);
+  renderMenuEditor();
+}
+
+function setMenuDirty(v) {
+  menuDirty = v;
+  $("menuState").textContent = v ? "Kaydedilmemiş değişiklikler var" : "";
+}
+
+function move(arr, i, d) {
+  const k = i + d;
+  if (k < 0 || k >= arr.length) return;
+  [arr[i], arr[k]] = [arr[k], arr[i]];
+}
+
+function menuBtn(text, cls, fn) {
+  const b = el("button", cls || "small", text);
+  b.type = "button";
+  b.addEventListener("click", fn);
+  return b;
+}
+
+function menuInput(value, ph, max, onInput, extra) {
+  const i = el("input", extra || null);
+  i.type = "text";
+  i.value = value;
+  i.placeholder = ph;
+  i.maxLength = max;
+  i.autocomplete = "off";
+  i.addEventListener("input", () => { onInput(i.value); setMenuDirty(true); $("menuMsg").textContent = ""; });
+  return i;
+}
+
+function renderMenuEditor() {
+  const box = $("menuEditor");
+  box.replaceChildren();
+  if (!menuData || !menuData.length) {
+    box.appendChild(el("div", "empty", "Henüz kategori yok. \"+ Kategori ekle\" ile başlayın."));
+    return;
+  }
+  const redraw = () => { setMenuDirty(true); renderMenuEditor(); };
+
+  menuData.forEach((k, ci) => {
+    const cat = el("div", "mcat");
+    const head = el("div", "chead");
+    head.appendChild(menuInput(k.kategori, "Kategori adı", 60, (v) => { k.kategori = v; }));
+    head.appendChild(menuBtn("↑", "small", () => { move(menuData, ci, -1); redraw(); }));
+    head.appendChild(menuBtn("↓", "small", () => { move(menuData, ci, 1); redraw(); }));
+    head.appendChild(menuBtn("Kategoriyi sil", "small danger", () => {
+      if (k.urunler.length && !confirm('"' + (k.kategori || "Kategori") + '" ve içindeki ' + k.urunler.length + " ürün silinsin mi?")) return;
+      menuData.splice(ci, 1);
+      redraw();
+    }));
+    cat.appendChild(head);
+
+    k.urunler.forEach((u, ui) => {
+      const row = el("div", "mitem");
+      row.appendChild(menuInput(u.ad, "Ürün adı", 80, (v) => { u.ad = v; }));
+      const price = menuInput(u.fiyat, "Fiyat", 12, (v) => { u.fiyat = v; });
+      price.inputMode = "decimal";
+      row.appendChild(price);
+      row.appendChild(menuInput(u.aciklama, "Açıklama (isteğe bağlı)", 200, (v) => { u.aciklama = v; }, "mdesc"));
+      const act = el("div", "mact");
+      act.appendChild(menuBtn("↑", "small", () => { move(k.urunler, ui, -1); redraw(); }));
+      act.appendChild(menuBtn("↓", "small", () => { move(k.urunler, ui, 1); redraw(); }));
+      act.appendChild(menuBtn("Sil", "small danger", () => { k.urunler.splice(ui, 1); redraw(); }));
+      row.appendChild(act);
+      cat.appendChild(row);
+    });
+
+    const add = menuBtn("+ Ürün ekle", "small addItem", () => {
+      k.urunler.push({ ad: "", aciklama: "", fiyat: "" });
+      redraw();
+    });
+    cat.appendChild(add);
+    box.appendChild(cat);
+  });
+}
+
+$("menuAddCat").addEventListener("click", () => {
+  if (menuData === null) return;
+  menuData.push({ kategori: "", urunler: [] });
+  setMenuDirty(true);
+  renderMenuEditor();
+  const inputs = document.querySelectorAll("#menuEditor .chead input");
+  if (inputs.length) inputs[inputs.length - 1].focus();
+});
+
+$("menuSave").addEventListener("click", async () => {
+  const msg = $("menuMsg");
+  msg.style.color = "#a11";
+  msg.textContent = "";
+  if (menuData === null) return;
+
+  const out = [];
+  for (const k of menuData) {
+    const kategori = k.kategori.trim();
+    if (!kategori) { msg.textContent = "Adı boş bir kategori var."; return; }
+    const urunler = [];
+    for (const u of k.urunler) {
+      const ad = u.ad.trim();
+      if (!ad) { msg.textContent = '"' + kategori + '" kategorisinde adı boş bir ürün var.'; return; }
+      const raw = String(u.fiyat).trim().replace(",", ".");
+      const fiyat = Number(raw);
+      if (raw === "" || !Number.isFinite(fiyat) || fiyat < 0) { msg.textContent = '"' + ad + '" için geçerli bir fiyat girin.'; return; }
+      urunler.push({ ad, aciklama: u.aciklama.trim(), fiyat });
+    }
+    out.push({ kategori, urunler });
+  }
+
+  $("menuSave").disabled = true;
+  try {
+    await api("PUT", { menu: out }, "/api/admin/menu");
+    setMenuDirty(false);
+    msg.style.color = "#1f5f1f";
+    msg.textContent = "Kaydedildi. Müşteri menüsü güncellendi.";
+  } catch (e) {
+    if (e.message !== "auth") msg.textContent = e.message;
+  } finally {
+    $("menuSave").disabled = false;
+  }
+});
+
+window.addEventListener("beforeunload", (e) => {
+  if (menuDirty) { e.preventDefault(); e.returnValue = ""; }
 });
 
 // ---- Masalar ve QR ----
