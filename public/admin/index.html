@@ -60,6 +60,46 @@
   .badge.iptal { background: #fbeeee; border-color: #e3b5b5; color: #8a1f1f; }
   .card.iptal { opacity: .6; }
   .empty { text-align: center; color: #888; padding: 40px 0; }
+
+  /* Sekmeler */
+  .views { display: flex; gap: 8px; margin: 12px 0 0; }
+  .views button { flex: 1; font-size: 15px; padding: 10px 12px; }
+  .views button.active { background: #222; color: #fff; border-color: #222; }
+
+  /* Masa seçimi */
+  .badge.masa { background: #eef2ff; border-color: #b9c4ee; color: #1e3a8a; font-weight: 600; }
+  .card .actions select { font-size: 14px; padding: 8px 10px; }
+
+  /* Masalar ve QR */
+  .box { border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px; margin-top: 14px; }
+  .box h2 { font-size: 16px; margin-bottom: 8px; }
+  .box p.help { font-size: 13px; color: #777; margin-bottom: 8px; }
+  .box input[type=text], .box input[type=url], .box input[type=number] { width: 100%; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .row input[type=number] { width: 120px; }
+  .okmsg { font-size: 14px; color: #1f5f1f; min-height: 20px; margin-top: 6px; }
+  .logoPrev { max-width: 240px; max-height: 90px; border: 1px dashed #ccc; border-radius: 8px; padding: 6px; background: #fff; display: block; margin-bottom: 8px; }
+
+  /* QR kartları (ekran + yazıcı) */
+  #qrSheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+  .qrcard { background: #fff; border: 1px dashed #bbb; border-radius: 8px; padding: 10px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+  .qrcard .qlogo { display: block; margin: 0 auto 8px; max-width: 80%; max-height: 22mm; object-fit: contain; }
+  .qrcard .qr { display: block; margin: 0 auto; width: 100%; max-width: 60mm; background: #fff; }
+  .qrcard .qlabel { font-size: 22px; font-weight: 700; margin-top: 8px; color: #000; }
+  .qrcard .qhint { font-size: 12px; color: #444; margin-top: 2px; }
+
+  @media print {
+    @page { size: A4; margin: 10mm; }
+    body { background: #fff !important; }
+    .noprint { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    #qrSheet { display: grid; grid-template-columns: repeat(2, 90mm); gap: 10mm; justify-content: center; margin: 0; }
+    .qrcard { width: 90mm; padding: 6mm; border: 1px dashed #999; border-radius: 0; }
+    .qrcard .qlogo { max-height: 26mm; }
+    .qrcard .qr { width: 62mm; max-width: 62mm; }
+    .qrcard .qlabel { font-size: 26pt; }
+    .qrcard .qhint { font-size: 10pt; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -73,35 +113,86 @@
 </form>
 
 <div class="wrap" id="panel" hidden>
-  <div class="top">
-    <h1>Rezervasyonlar</h1>
+  <div class="top noprint">
+    <h1>Yönetim</h1>
     <div style="display:flex;gap:8px">
       <button class="small" id="refresh">Yenile</button>
       <button class="small" id="logout">Çıkış</button>
     </div>
   </div>
 
-  <div class="chips" id="rangeChips">
-    <button data-range="today" class="active">Bugün</button>
-    <button data-range="upcoming">Yaklaşan</button>
-    <button data-range="past">Geçmiş</button>
-    <button data-range="all">Tümü</button>
+  <div class="views noprint" id="views">
+    <button data-view="res" class="active">Rezervasyonlar</button>
+    <button data-view="tables">Masalar ve QR</button>
   </div>
 
-  <div class="filters">
-    <input id="search" type="search" placeholder="İsim veya telefon ara">
-    <select id="statusFilter">
-      <option value="">Tüm durumlar</option>
-      <option value="bekliyor">Bekliyor</option>
-      <option value="onaylandi">Onaylandı</option>
-      <option value="iptal">İptal</option>
-    </select>
+  <!-- Rezervasyonlar -->
+  <div id="viewRes" class="noprint">
+    <div class="chips" id="rangeChips">
+      <button data-range="today" class="active">Bugün</button>
+      <button data-range="upcoming">Yaklaşan</button>
+      <button data-range="past">Geçmiş</button>
+      <button data-range="all">Tümü</button>
+    </div>
+
+    <div class="filters">
+      <input id="search" type="search" placeholder="İsim, telefon veya masa ara">
+      <select id="statusFilter">
+        <option value="">Tüm durumlar</option>
+        <option value="bekliyor">Bekliyor</option>
+        <option value="onaylandi">Onaylandı</option>
+        <option value="iptal">İptal</option>
+      </select>
+    </div>
+
+    <div class="count" id="count"></div>
+    <div id="list"></div>
   </div>
 
-  <div class="count" id="count"></div>
-  <div id="list"></div>
+  <!-- Masalar ve QR -->
+  <div id="viewTables" hidden>
+    <div class="box noprint">
+      <h2>Masalar</h2>
+      <p class="help">Masa numaralarını virgülle ayırarak yazın (örn: 1, 2, 3, A1, Bahçe 1) ya da toplam sayıyı girip "Oluştur"a basın. Tanımlı masa varsa onaylarken masa seçmek zorunludur; bir tarih/saatte tüm masalar onaylı rezervasyonlarla dolunca o saat müşteriye kapanır.</p>
+      <input id="tablesInput" type="text" placeholder="1, 2, 3, 4, 5" autocomplete="off">
+      <div class="row">
+        <input id="tableCount" type="number" min="1" max="200" placeholder="Sayı">
+        <button class="small" id="genTables" type="button">1'den başlayarak oluştur</button>
+        <span id="tablesTotal" class="count" style="margin:0"></span>
+      </div>
+      <h2 style="margin-top:14px">QR menü adresi</h2>
+      <p class="help">QR kodlar bu adresi açar (sonuna masa numarası eklenir). Boş bırakırsanız şu anki site adresi kullanılır.</p>
+      <input id="menuUrl" type="url" placeholder="https://menu.eness.com.tr" autocomplete="off">
+      <div class="row">
+        <button class="dark" id="saveTables" type="button">Kaydet</button>
+      </div>
+      <div class="okmsg" id="tablesMsg" role="status"></div>
+    </div>
+
+    <div class="box noprint">
+      <h2>QR üzerindeki logo</h2>
+      <p class="help">Logo QR kodun üstünde yer alır. PNG, JPEG veya WebP yükleyin.</p>
+      <img id="logoPrev" class="logoPrev" alt="Logo önizleme" hidden>
+      <div class="row">
+        <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <button class="small danger" id="logoDel" type="button" hidden>Logoyu kaldır</button>
+      </div>
+      <div class="okmsg" id="logoMsg" role="status"></div>
+    </div>
+
+    <div class="box noprint">
+      <h2>QR çıktısı</h2>
+      <p class="help">Her masa için logo + QR + masa numarası içeren kart oluşturulur. A4 sayfaya 4 kart sığar; arka plan beyazdır.</p>
+      <div class="row" style="margin-top:0">
+        <button class="dark" id="printAll" type="button">Tüm masaları yazdır</button>
+      </div>
+    </div>
+
+    <div id="qrSheet"></div>
+  </div>
 </div>
 
+<script src="/admin/qrcode.js"></script>
 <script src="/admin/admin.js"></script>
 </body>
 </html>
