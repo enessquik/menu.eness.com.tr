@@ -15,6 +15,10 @@
   }
 
   /* Logo: 800x200 */
+  .logo-wrap {
+    overflow: hidden;
+    padding-top: 32px;
+  }
   .logo {
     display: block;
     width: 100%;
@@ -23,6 +27,15 @@
     aspect-ratio: 4 / 1;
     margin: 0 auto;
     object-fit: contain;
+  }
+  /* Mobilde logoyu büyüt (ekran genişliğinin %120'si, ortalanmış) */
+  @media (max-width: 800px) {
+    .logo-wrap { padding-top: 40px; }
+    .logo {
+      width: 120%;
+      max-width: none;
+      margin-left: -10%;
+    }
   }
 
   /* Kategori çubuğu */
@@ -81,7 +94,9 @@
 <body>
 
   <!-- LOGO: logo.png dosyasını bu klasöre koyun (800x200 px) -->
-  <img class="logo" src="logo.png" width="800" height="200" alt="Logo">
+  <div class="logo-wrap">
+    <img class="logo" src="logo.png" width="800" height="200" alt="Logo">
+  </div>
 
   <nav class="tabs" id="tabs"></nav>
   <main id="menu"></main>
