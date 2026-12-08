@@ -1,0 +1,87 @@
+[
+  {
+    "kategori": "Başlangıçlar",
+    "urunler": [
+      {
+        "ad": "Mercimek Çorbası",
+        "aciklama": "Günün çorbası, limon ile",
+        "fiyat": 90
+      },
+      {
+        "ad": "Humus",
+        "aciklama": "Zeytinyağı ve pul biber ile",
+        "fiyat": 120
+      },
+      {
+        "ad": "Sigara Böreği",
+        "aciklama": "4 adet, beyaz peynirli",
+        "fiyat": 130
+      }
+    ]
+  },
+  {
+    "kategori": "Ana Yemekler",
+    "urunler": [
+      {
+        "ad": "Izgara Köfte",
+        "aciklama": "Pilav ve közlenmiş sebze ile",
+        "fiyat": 320
+      },
+      {
+        "ad": "Tavuk Şiş",
+        "aciklama": "Pilav ve salata ile",
+        "fiyat": 290
+      },
+      {
+        "ad": "Karışık Pizza",
+        "aciklama": "Sucuk, mantar, biber, mozzarella",
+        "fiyat": 280
+      }
+    ]
+  },
+  {
+    "kategori": "Tatlılar",
+    "urunler": [
+      {
+        "ad": "Sütlaç",
+        "aciklama": "Fırında",
+        "fiyat": 110
+      },
+      {
+        "ad": "Künefe",
+        "aciklama": "Kaymak ile servis edilir",
+        "fiyat": 170
+      }
+    ]
+  },
+  {
+    "kategori": "İçecekler",
+    "urunler": [
+      {
+        "ad": "Çay",
+        "aciklama": "",
+        "fiyat": 25
+      },
+      {
+        "ad": "Türk Kahvesi",
+        "aciklama": "",
+        "fiyat": 70
+      },
+      {
+        "ad": "Ayran",
+        "aciklama": "",
+        "fiyat": 40
+      },
+      {
+        "ad": "Kola / Fanta / Sprite",
+        "aciklama": "330 ml",
+        "fiyat": 60
+      },
+      {
+        "ad": "Su",
+        "aciklama": "500 ml",
+        "fiyat": 20
+      }
+    ]
+  }
+]
