@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KÖZZ Ocakbaşı İzmit – Menü</title>
+<meta name="description" content="KÖZZ Ocakbaşı İzmit menü, rezervasyon ve konum bilgisi.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #fff;
+    color: #222;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.4;
+  }
+
+  /* Logo: 800x200 */
+  .logo-wrap { overflow: hidden; padding-top: 32px; }
+  .logo {
+    display: block;
+    width: 100%;
+    max-width: 800px;
+    height: auto;
+    aspect-ratio: 4 / 1;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+  @media (max-width: 800px) {
+    .logo-wrap { padding-top: 40px; }
+    .logo { width: 120%; max-width: none; margin-left: -10%; }
+  }
+
+  /* Hızlı butonlar */
+  .quick {
+    display: flex;
+    gap: 8px;
+    max-width: 800px;
+    margin: 8px auto 16px;
+    padding: 0 16px;
+  }
+  .quick a {
+    flex: 1;
+    text-align: center;
+    padding: 12px 8px;
+    border: 1px solid #222;
+    border-radius: 10px;
+    color: #222;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .quick a.primary { background: #222; color: #fff; }
+
+  /* Kategori çubuğu */
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 16px;
+    max-width: 800px;
+    margin: 0 auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    color: #444;
+    text-decoration: none;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .tabs a.active { background: #222; border-color: #222; color: #fff; }
+
+  main { max-width: 800px; margin: 0 auto; padding: 0 16px 48px; }
+
+  section { padding-top: 24px; scroll-margin-top: 64px; }
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #222;
+    margin-bottom: 4px;
+  }
+
+  .item {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .item .name { font-size: 16px; font-weight: 500; }
+  .item .desc { font-size: 14px; color: #777; margin-top: 2px; }
+  .item .price { font-size: 16px; font-weight: 600; white-space: nowrap; }
+
+  /* Form */
+  form { margin-top: 16px; display: grid; gap: 12px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 14px; color: #555; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    font: inherit;
+    font-size: 16px; /* iOS yakınlaştırmayı engeller */
+    color: #222;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #222; outline-offset: 0; border-color: #222; }
+  textarea { resize: vertical; min-height: 72px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  button.submit {
+    padding: 14px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: #222;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  button.submit:disabled { opacity: .5; cursor: default; }
+  .msg { font-size: 15px; padding: 12px; border-radius: 10px; display: none; }
+  .msg.ok { display: block; background: #eef7ee; color: #1f5f1f; }
+  .msg.err { display: block; background: #fbeeee; color: #8a1f1f; }
+  .hint { font-size: 13px; color: #888; }
+
+  /* Konum */
+  .info { margin-top: 12px; font-size: 16px; }
+  .info p { margin-bottom: 6px; }
+  .info a { color: #222; }
+  .map {
+    margin-top: 12px;
+    width: 100%;
+    height: 280px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+  }
+  .map-credit { font-size: 12px; margin-top: 6px; }
+  .map-credit a { color: #777; }
+
+  footer { text-align: center; font-size: 13px; color: #aaa; padding: 24px 16px; }
+</style>
+</head>
+<body>
+
+  <!-- LOGO: logo.png dosyasını public/ klasörüne koyun (800x200 px) -->
+  <div class="logo-wrap">
+    <img class="logo" src="logo.png" width="800" height="200" alt="KÖZZ Ocakbaşı">
+  </div>
+
+  <div class="quick" id="quick"></div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <main id="main">
+    <div id="menu"></div>
+
+    <section id="rezervasyon" data-title="Rezervasyon">
+      <h2>Rezervasyon</h2>
+      <form id="resForm" novalidate>
+        <div>
+          <label for="name">Ad Soyad</label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="60" required>
+        </div>
+        <div>
+          <label for="phone">Telefon</label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" maxlength="20" required>
+        </div>
+        <div class="row">
+          <div>
+            <label for="date">Tarih</label>
+            <input id="date" name="date" type="date" required>
+          </div>
+          <div>
+            <label for="time">Saat</label>
+            <select id="time" name="time" required></select>
+          </div>
+        </div>
+        <div>
+          <label for="guests">Kişi sayısı</label>
+          <select id="guests" name="guests" required></select>
+        </div>
+        <div>
+          <label for="note">Not (isteğe bağlı)</label>
+          <textarea id="note" name="note" maxlength="300"></textarea>
+        </div>
+        <!-- Bot tuzağı: insanlar görmez -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Web sitesi</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="submit" id="submitBtn" type="submit">Rezervasyon Talebi Gönder</button>
+        <div class="msg" id="msg" role="status"></div>
+        <p class="hint">Talebiniz iletildikten sonra onay için sizi arayabiliriz.</p>
+      </form>
+    </section>
+
+    <section id="konum" data-title="Konum">
+      <h2>Konum ve İletişim</h2>
+      <div class="info" id="info"></div>
+      <iframe class="map" id="map" title="Harita" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      <p class="map-credit"><a id="mapLink" target="_blank" rel="noopener noreferrer">Haritayı büyüt</a> · © OpenStreetMap katkıda bulunanlar</p>
+    </section>
+  </main>
+
+  <footer>Afiyet olsun</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
