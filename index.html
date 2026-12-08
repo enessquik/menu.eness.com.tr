@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menü</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #fff;
+    color: #222;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.4;
+  }
+
+  /* Logo: 800x200 */
+  .logo {
+    display: block;
+    width: 100%;
+    max-width: 800px;
+    height: auto;
+    aspect-ratio: 4 / 1;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  /* Kategori çubuğu */
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 16px;
+    max-width: 800px;
+    margin: 0 auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    color: #444;
+    text-decoration: none;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .tabs a.active { background: #222; border-color: #222; color: #fff; }
+
+  main { max-width: 800px; margin: 0 auto; padding: 0 16px 48px; }
+
+  section { padding-top: 24px; scroll-margin-top: 64px; }
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #222;
+    margin-bottom: 4px;
+  }
+
+  .item {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .item .name { font-size: 16px; font-weight: 500; }
+  .item .desc { font-size: 14px; color: #777; margin-top: 2px; }
+  .item .price { font-size: 16px; font-weight: 600; white-space: nowrap; }
+
+  footer { text-align: center; font-size: 13px; color: #aaa; padding: 24px 16px; }
+</style>
+</head>
+<body>
+
+  <!-- LOGO: logo.png dosyasını bu klasöre koyun (800x200 px) -->
+  <img class="logo" src="logo.png" width="800" height="200" alt="Logo">
+
+  <nav class="tabs" id="tabs"></nav>
+  <main id="menu"></main>
+
+  <footer>Afiyet olsun</footer>
+
+<script>
+  // ====== MENÜYÜ BURADAN DÜZENLEYİN ======
+  const menu = [
+    {
+      kategori: "Başlangıçlar",
+      urunler: [
+        { ad: "Mercimek Çorbası", aciklama: "Günün çorbası, limon ile", fiyat: 90 },
+        { ad: "Humus", aciklama: "Zeytinyağı ve pul biber ile", fiyat: 120 },
+        { ad: "Sigara Böreği", aciklama: "4 adet, beyaz peynirli", fiyat: 130 }
+      ]
+    },
+    {
+      kategori: "Ana Yemekler",
+      urunler: [
+        { ad: "Izgara Köfte", aciklama: "Pilav ve közlenmiş sebze ile", fiyat: 320 },
+        { ad: "Tavuk Şiş", aciklama: "Pilav ve salata ile", fiyat: 290 },
+        { ad: "Karışık Pizza", aciklama: "Sucuk, mantar, biber, mozzarella", fiyat: 280 }
+      ]
+    },
+    {
+      kategori: "Tatlılar",
+      urunler: [
+        { ad: "Sütlaç", aciklama: "Fırında", fiyat: 110 },
+        { ad: "Künefe", aciklama: "Kaymak ile servis edilir", fiyat: 170 }
+      ]
+    },
+    {
+      kategori: "İçecekler",
+      urunler: [
+        { ad: "Çay", aciklama: "", fiyat: 25 },
+        { ad: "Türk Kahvesi", aciklama: "", fiyat: 70 },
+        { ad: "Ayran", aciklama: "", fiyat: 40 },
+        { ad: "Kola / Fanta / Sprite", aciklama: "330 ml", fiyat: 60 },
+        { ad: "Su", aciklama: "500 ml", fiyat: 20 }
+      ]
+    }
+  ];
+  const paraBirimi = "₺";
+  // ========================================
+
+  const tabs = document.getElementById("tabs");
+  const main = document.getElementById("menu");
+
+  menu.forEach((k, i) => {
+    const id = "k" + i;
+
+    const a = document.createElement("a");
+    a.href = "#" + id;
+    a.textContent = k.kategori;
+    a.dataset.target = id;
+    tabs.appendChild(a);
+
+    const s = document.createElement("section");
+    s.id = id;
+    s.innerHTML = "<h2></h2>";
+    s.querySelector("h2").textContent = k.kategori;
+    k.urunler.forEach(u => {
+      const d = document.createElement("div");
+      d.className = "item";
+      const sol = document.createElement("div");
+      const ad = document.createElement("div");
+      ad.className = "name";
+      ad.textContent = u.ad;
+      sol.appendChild(ad);
+      if (u.aciklama) {
+        const ac = document.createElement("div");
+        ac.className = "desc";
+        ac.textContent = u.aciklama;
+        sol.appendChild(ac);
+      }
+      const f = document.createElement("div");
+      f.className = "price";
+      f.textContent = u.fiyat + " " + paraBirimi;
+      d.appendChild(sol);
+      d.appendChild(f);
+      s.appendChild(d);
+    });
+    main.appendChild(s);
+  });
+
+  // Kaydırırken aktif kategoriyi vurgula
+  const links = [...tabs.querySelectorAll("a")];
+  const sections = [...main.querySelectorAll("section")];
+  function setActive() {
+    let current = sections[0];
+    sections.forEach(s => {
+      if (s.getBoundingClientRect().top <= 90) current = s;
+    });
+    links.forEach(l => {
+      const on = l.dataset.target === current.id;
+      l.classList.toggle("active", on);
+      if (on) {
+        const x = l.offsetLeft - tabs.clientWidth / 2 + l.clientWidth / 2;
+        tabs.scrollTo({ left: x });
+      }
+    });
+  }
+  window.addEventListener("scroll", setActive, { passive: true });
+  setActive();
+</script>
+</body>
+</html>
