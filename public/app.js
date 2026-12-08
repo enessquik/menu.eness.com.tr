@@ -1,8 +1,8 @@
 // ====== İŞLETME BİLGİLERİ – BURAYI DOLDURUN ======
 const BILGI = {
   ad: "KÖZZ Ocakbaşı İzmit",
-  adres: "",     // örn: "Yahya Kaptan Mah. ... Sok. No:1, İzmit / Kocaeli"
-  telefon: "",   // örn: "0262 000 00 00" (boşsa gösterilmez)
+  adres: "Sabancı Kültür Merkezi Yanı, Ömerağa, Oramiral Salim Dervişoğlu Cd. No:6, 41200 İzmit/Kocaeli",     // örn: "Yahya Kaptan Mah. ... Sok. No:1, İzmit / Kocaeli"
+  telefon: "(0262) 322 79 70",   // örn: "0262 000 00 00" (boşsa gösterilmez)
   saatler: "",   // örn: "Her gün 12:00 – 23:00" (boşsa gösterilmez)
   lat: 40.760711,
   lon: 29.9299
