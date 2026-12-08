@@ -23,6 +23,23 @@
 - `public/app.js` içindeki `menu`: kendi ürün ve fiyatlarınız.
 - `api/_lib.js` içindeki `CONFIG`: rezervasyon saatleri, en fazla kişi sayısı, kaç gün ilerisine rezervasyon.
 
+## Menüyü panelden düzenleme
+
+`/admin` → **Menü** sekmesi: kategori ve ürün ekleyin/silin, ad, açıklama ve fiyatları değiştirin, ok düğmeleriyle sırayı ayarlayın; **Kaydet**'e basınca müşteri menüsü hemen güncellenir. Menü Redis'te saklanır. Panelden hiç kaydedilmediyse `public/menu-default.json` içindeki başlangıç menüsü gösterilir (panel de bu menüden başlar). Ürünü olmayan kategori müşteri menüsünde görünmez.
+
+Yönetim paneli açıldığında **Tümü** filtresi seçilir: önce bugünden itibaren gelen rezervasyonlar (en yakın üstte), ardından geçmişler listelenir.
+
+## Masalar, rezervasyon doluluğu ve QR kodlar
+
+`/admin` → **Masalar ve QR** sekmesi:
+
+- **Masalar:** Masa numaralarını yazın (`1, 2, 3, A1, Bahçe 1`) ya da toplam sayıyı girip "oluştur"a basın. **Kaydet** ile saklanır.
+- **Onaylama:** Masa tanımlıysa bir rezervasyonu onaylarken masa seçmek zorunludur; kartta "Masa 5" görünür, onaylı rezervasyonun masası sonradan değiştirilebilir. İptal, beklemeye alma veya silme masayı serbest bırakır.
+- **Doluluk kuralı:** Aynı tarih ve saatte bir masa yalnızca bir onaylı rezervasyona verilebilir. O tarih/saatte **tüm masalar** onaylı rezervasyonlarla dolunca saat, müşteri formunda "dolu" görünür ve sunucu da yeni talebi reddeder (409). Masa tanımlanmamışsa eski davranış sürer (hiçbir saat kapanmaz).
+- **QR logosu:** PNG/JPEG/WebP yükleyin (otomatik küçültülür, Redis'te saklanır). QR kartlarında logo üstte, QR altta, beyaz zeminlidir.
+- **QR çıktısı:** "Tüm masaları yazdır" A4'e 8 kart yerleştirir (tarayıcı yazdırma penceresinden PDF de alınabilir). QR'lar `menü adresi/?masa=<numara>` açar; adresi aynı sekmeden değiştirebilirsiniz (boşsa mevcut site adresi).
+- `public/admin/qrcode.js`, MIT lisanslı `qrcode-generator` kütüphanesidir (CSP gereği dışarıdan yüklenmez).
+
 ## Güvenlik özeti
 
 - Şifre kodda yok, ortam değişkeninde; karşılaştırma sabit zamanlı.
@@ -35,5 +52,5 @@
 
 ## Notlar
 
-- Rezervasyonlar Redis'te saklanır; panelden onaylama / iptal / silme yapılır.
+- Rezervasyonlar, masa listesi ve logo Redis'te saklanır; panelden onaylama / iptal / silme yapılır.
 - Bu sürüm müşteriye otomatik SMS/e-posta göndermez; panelde telefon numarasına dokunarak arayabilirsiniz.
