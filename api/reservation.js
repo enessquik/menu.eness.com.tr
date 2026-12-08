@@ -14,8 +14,11 @@ module.exports = async (req, res) => {
     // Form ayarları (saat seçenekleri vb.)
     if (req.method === 'GET') {
       const now = L.istanbulNow();
+      const q = req.query && req.query.date ? String(req.query.date) : now.date;
+      const okDate = /^\d{4}-\d{2}-\d{2}$/.test(q) && q >= now.date && q <= L.addDays(now.date, L.CONFIG.maxDaysAhead);
       return L.json(res, 200, {
         slots: L.timeSlots(),
+        full: okDate ? await L.fullSlots(q) : [],
         maxGuests: L.CONFIG.maxGuests,
         minDate: now.date,
         maxDate: L.addDays(now.date, L.CONFIG.maxDaysAhead)
@@ -67,6 +70,13 @@ module.exports = async (req, res) => {
       return L.json(res, 400, { error: 'Bu saat için rezervasyon alınamıyor. Lütfen bizi arayın.' });
     }
 
+    // Onaylı rezervasyonlarla tüm masalar dolduysa bu tarih/saat kapalı
+    const r = L.redis();
+    const tables = await L.getTables();
+    if (tables.length && L.slotFull(tables, await r.smembers(L.occKey(date, time)))) {
+      return L.json(res, 409, { error: 'Seçtiğiniz tarih ve saat dolu. Lütfen başka bir saat seçin.' });
+    }
+
     // Aynı telefondan günlük en fazla 3 rezervasyon
     if (!(await L.rateLimit(`rl:res:phone:${phone}`, 3, 24 * 60 * 60))) {
       return L.json(res, 429, { error: 'Bu telefon numarası ile çok fazla rezervasyon yapıldı.' });
@@ -76,10 +86,10 @@ module.exports = async (req, res) => {
     const reservation = {
       id, name, phone, date, time, guests, note,
       status: 'bekliyor',
+      table: '',
       createdAt: new Date().toISOString()
     };
 
-    const r = L.redis();
     const score = Date.parse(`${date}T${time}:00Z`);
     await r.set(`res:${id}`, reservation);
     await r.zadd('reservations', { score, member: id });
