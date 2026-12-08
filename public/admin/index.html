@@ -89,16 +89,17 @@
   .qrcard .qhint { font-size: 12px; color: #444; margin-top: 2px; }
 
   @media print {
-    @page { size: A4; margin: 10mm; }
+    @page { size: A4; margin: 8mm; }
     body { background: #fff !important; }
     .noprint { display: none !important; }
     .wrap { max-width: none; padding: 0; }
-    #qrSheet { display: grid; grid-template-columns: repeat(2, 90mm); gap: 10mm; justify-content: center; margin: 0; }
-    .qrcard { width: 90mm; padding: 6mm; border: 1px dashed #999; border-radius: 0; }
-    .qrcard .qlogo { max-height: 26mm; }
-    .qrcard .qr { width: 62mm; max-width: 62mm; }
-    .qrcard .qlabel { font-size: 26pt; }
-    .qrcard .qhint { font-size: 10pt; }
+    /* A4 başına 8 kart: 2 sütun x 4 satır */
+    #qrSheet { display: grid; grid-template-columns: repeat(2, 92mm); grid-auto-rows: 64mm; gap: 4mm; justify-content: center; margin: 0; }
+    .qrcard { width: 92mm; height: 64mm; padding: 2.5mm; border: 1px dashed #999; border-radius: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .qrcard .qlogo { max-height: 16mm; max-width: 80mm; margin: 0 auto 1.5mm; }
+    .qrcard .qr { width: 29mm; max-width: 29mm; margin: 0 auto; }
+    .qrcard .qlabel { font-size: 14pt; margin-top: 1.5mm; line-height: 1.1; }
+    .qrcard .qhint { font-size: 8pt; margin-top: 0.5mm; }
   }
   [hidden] { display: none !important; }
 </style>
@@ -182,7 +183,7 @@
 
     <div class="box noprint">
       <h2>QR çıktısı</h2>
-      <p class="help">Her masa için logo + QR + masa numarası içeren kart oluşturulur. A4 sayfaya 4 kart sığar; arka plan beyazdır.</p>
+      <p class="help">Her masa için logo + QR + masa numarası içeren kart oluşturulur. A4 sayfaya 8 kart sığar; arka plan beyazdır.</p>
       <div class="row" style="margin-top:0">
         <button class="dark" id="printAll" type="button">Tüm masaları yazdır</button>
       </div>
