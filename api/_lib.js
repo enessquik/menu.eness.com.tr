@@ -127,7 +127,41 @@ function timeSlots() {
   return slots;
 }
 
+// ---- Masalar ve doluluk ----
+// Masa etiketi: harf/rakam, boşluk, tire, alt çizgi (en fazla 12 karakter)
+const TABLE_RE = /^[\p{L}\p{N}][\p{L}\p{N} _-]{0,11}$/u;
+const MAX_TABLES = 200;
+const OCC_TTL_SEC = 120 * 24 * 60 * 60;
+
+async function getTables() {
+  const t = await redis().get('cfg:tables');
+  return Array.isArray(t) ? t : [];
+}
+
+// Onaylı rezervasyonların tuttuğu masalar: occ:<tarih>:<saat> adlı Redis kümesi
+function occKey(date, time) {
+  return `occ:${date}:${time}`;
+}
+
+// Tüm masalar doluysa o tarih-saat kapalıdır (masa tanımlı değilse hiç kapanmaz)
+function slotFull(tables, occupied) {
+  if (!tables.length) return false;
+  const set = new Set(occupied || []);
+  return tables.every((t) => set.has(t));
+}
+
+async function fullSlots(date) {
+  const tables = await getTables();
+  if (!tables.length) return [];
+  const slots = timeSlots();
+  const p = redis().pipeline();
+  slots.forEach((s) => p.smembers(occKey(date, s)));
+  const rows = await p.exec();
+  return slots.filter((s, i) => slotFull(tables, rows[i]));
+}
+
 module.exports = {
+  TABLE_RE, MAX_TABLES, OCC_TTL_SEC, getTables, occKey, slotFull, fullSlots,
   CONFIG, redis, json, clientIp, sameOrigin, isJson, rateLimit,
   safeEqual, createSessionCookie, clearSessionCookie, isAdmin,
   istanbulNow, addDays, toMinutes, timeSlots
