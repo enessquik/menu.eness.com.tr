@@ -160,20 +160,42 @@ function showMsg(type, text) {
   msg.textContent = text;
 }
 
-fetch("/api/reservation")
-  .then((r) => r.json())
+function loadConfig(date) {
+  return fetch("/api/reservation" + (date ? "?date=" + encodeURIComponent(date) : "")).then((r) => r.json());
+}
+
+// Saat listesini doldurur; tüm masaları dolu olan saatler seçilemez
+function fillTimes(c) {
+  const prev = timeEl.value;
+  const full = c.full || [];
+  timeEl.replaceChildren(new Option("Saat seçin", ""));
+  c.slots.forEach((t) => {
+    const o = new Option(full.includes(t) ? t + " (dolu)" : t, t);
+    o.disabled = full.includes(t);
+    timeEl.appendChild(o);
+  });
+  if (prev && c.slots.includes(prev) && !full.includes(prev)) timeEl.value = prev;
+}
+
+function refreshSlots() {
+  if (!dateEl.value) return Promise.resolve();
+  return loadConfig(dateEl.value).then(fillTimes).catch(() => {});
+}
+
+loadConfig()
   .then((c) => {
     dateEl.min = c.minDate;
     dateEl.max = c.maxDate;
     dateEl.value = c.minDate;
-    timeEl.appendChild(new Option("Saat seçin", ""));
-    c.slots.forEach((t) => timeEl.appendChild(new Option(t, t)));
+    fillTimes(c);
     for (let i = 1; i <= c.maxGuests; i++) {
       guestsEl.appendChild(new Option(i + " kişi", String(i)));
     }
     guestsEl.value = "2";
   })
   .catch(() => showMsg("err", "Rezervasyon formu şu an yüklenemedi."));
+
+dateEl.addEventListener("change", refreshSlots);
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -204,8 +226,10 @@ form.addEventListener("submit", async (e) => {
       form.reset();
       dateEl.value = dateEl.min;
       guestsEl.value = "2";
+      refreshSlots();
     } else {
       showMsg("err", j.error || "Bir hata oluştu. Lütfen tekrar deneyin.");
+      if (r.status === 409) refreshSlots();
     }
   } catch (err) {
     showMsg("err", "Bağlantı hatası. Lütfen tekrar deneyin.");
