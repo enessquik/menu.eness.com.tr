@@ -80,6 +80,19 @@
   .okmsg { font-size: 14px; color: #1f5f1f; min-height: 20px; margin-top: 6px; }
   .logoPrev { max-width: 240px; max-height: 90px; border: 1px dashed #ccc; border-radius: 8px; padding: 6px; background: #fff; display: block; margin-bottom: 8px; }
 
+  /* Menü düzenleyici */
+  .stickybar { position: sticky; top: 0; z-index: 5; background: #fff; padding: 10px 0; border-bottom: 1px solid #eee; margin-top: 8px; }
+  .stickybar .row { margin-top: 0; }
+  .mcat { border: 1px solid #e5e5e5; border-radius: 12px; padding: 12px; margin-top: 14px; }
+  .mcat .chead { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .mcat .chead input { flex: 1 1 160px; font-weight: 600; }
+  .mitem { margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; display: grid; grid-template-columns: 1fr 100px; gap: 6px; }
+  .mitem input { width: 100%; }
+  .mitem .mdesc { grid-column: 1 / -1; font-size: 14px; }
+  .mitem .mact { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+  .mcat .addItem { margin-top: 10px; }
+  .dirty { color: #a65b00; font-size: 13px; }
+
   /* QR kartları (ekran + yazıcı) */
   #qrSheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
   .qrcard { background: #fff; border: 1px dashed #bbb; border-radius: 8px; padding: 10px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
@@ -124,16 +137,17 @@
 
   <div class="views noprint" id="views">
     <button data-view="res" class="active">Rezervasyonlar</button>
+    <button data-view="menu">Menü</button>
     <button data-view="tables">Masalar ve QR</button>
   </div>
 
   <!-- Rezervasyonlar -->
   <div id="viewRes" class="noprint">
     <div class="chips" id="rangeChips">
-      <button data-range="today" class="active">Bugün</button>
+      <button data-range="all" class="active">Tümü</button>
+      <button data-range="today">Bugün</button>
       <button data-range="upcoming">Yaklaşan</button>
       <button data-range="past">Geçmiş</button>
-      <button data-range="all">Tümü</button>
     </div>
 
     <div class="filters">
@@ -148,6 +162,20 @@
 
     <div class="count" id="count"></div>
     <div id="list"></div>
+  </div>
+
+  <!-- Menü düzenleme -->
+  <div id="viewMenu" class="noprint" hidden>
+    <div class="stickybar">
+      <div class="row">
+        <button class="dark" id="menuSave" type="button">Kaydet</button>
+        <button class="small" id="menuAddCat" type="button">+ Kategori ekle</button>
+        <span id="menuState" class="dirty"></span>
+      </div>
+      <div class="okmsg" id="menuMsg" role="status"></div>
+    </div>
+    <p class="help" style="font-size:13px;color:#777;margin-top:8px">Kategori, ürün adı, açıklama ve fiyatı değiştirin; ok düğmeleriyle sırayı ayarlayın. "Kaydet"e basınca müşteri menüsünde hemen görünür.</p>
+    <div id="menuEditor"></div>
   </div>
 
   <!-- Masalar ve QR -->
