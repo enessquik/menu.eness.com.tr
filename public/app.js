@@ -8,42 +8,8 @@ const BILGI = {
   lon: 29.9299
 };
 
-// ====== MENÜYÜ BURADAN DÜZENLEYİN ======
-const menu = [
-  {
-    kategori: "Başlangıçlar",
-    urunler: [
-      { ad: "Mercimek Çorbası", aciklama: "Günün çorbası, limon ile", fiyat: 90 },
-      { ad: "Humus", aciklama: "Zeytinyağı ve pul biber ile", fiyat: 120 },
-      { ad: "Sigara Böreği", aciklama: "4 adet, beyaz peynirli", fiyat: 130 }
-    ]
-  },
-  {
-    kategori: "Ana Yemekler",
-    urunler: [
-      { ad: "Izgara Köfte", aciklama: "Pilav ve közlenmiş sebze ile", fiyat: 320 },
-      { ad: "Tavuk Şiş", aciklama: "Pilav ve salata ile", fiyat: 290 },
-      { ad: "Karışık Pizza", aciklama: "Sucuk, mantar, biber, mozzarella", fiyat: 280 }
-    ]
-  },
-  {
-    kategori: "Tatlılar",
-    urunler: [
-      { ad: "Sütlaç", aciklama: "Fırında", fiyat: 110 },
-      { ad: "Künefe", aciklama: "Kaymak ile servis edilir", fiyat: 170 }
-    ]
-  },
-  {
-    kategori: "İçecekler",
-    urunler: [
-      { ad: "Çay", aciklama: "", fiyat: 25 },
-      { ad: "Türk Kahvesi", aciklama: "", fiyat: 70 },
-      { ad: "Ayran", aciklama: "", fiyat: 40 },
-      { ad: "Kola / Fanta / Sprite", aciklama: "330 ml", fiyat: 60 },
-      { ad: "Su", aciklama: "500 ml", fiyat: 20 }
-    ]
-  }
-];
+// Menü içeriği yönetim panelinden (Menü sekmesi) düzenlenir.
+// Panelden hiç kaydedilmediyse public/menu-default.json gösterilir.
 const paraBirimi = "₺";
 // ========================================
 
@@ -56,22 +22,47 @@ function el(tag, cls, text) {
 
 // ---- Menü ----
 const menuBox = document.getElementById("menu");
-menu.forEach((k, i) => {
-  const s = el("section");
-  s.id = "k" + i;
-  s.dataset.title = k.kategori;
-  s.appendChild(el("h2", null, k.kategori));
-  k.urunler.forEach((u) => {
-    const d = el("div", "item");
-    const sol = el("div");
-    sol.appendChild(el("div", "name", u.ad));
-    if (u.aciklama) sol.appendChild(el("div", "desc", u.aciklama));
-    d.appendChild(sol);
-    d.appendChild(el("div", "price", u.fiyat + " " + paraBirimi));
-    s.appendChild(d);
+const tabs = document.getElementById("tabs");
+let sections = [];
+let links = [];
+
+function fmtPrice(n) {
+  return Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " " + paraBirimi;
+}
+
+function renderMenu(data) {
+  menuBox.replaceChildren();
+  data.forEach((k, i) => {
+    if (!k.urunler || !k.urunler.length) return; // ürünü olmayan kategori gösterilmez
+    const s = el("section");
+    s.id = "k" + i;
+    s.dataset.title = k.kategori;
+    s.appendChild(el("h2", null, k.kategori));
+    k.urunler.forEach((u) => {
+      const d = el("div", "item");
+      const sol = el("div");
+      sol.appendChild(el("div", "name", u.ad));
+      if (u.aciklama) sol.appendChild(el("div", "desc", u.aciklama));
+      d.appendChild(sol);
+      d.appendChild(el("div", "price", fmtPrice(u.fiyat)));
+      s.appendChild(d);
+    });
+    menuBox.appendChild(s);
   });
-  menuBox.appendChild(s);
-});
+  buildTabs();
+}
+
+function loadJson(url) {
+  return fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+}
+
+menuBox.appendChild(el("p", null, "Menü yükleniyor…"));
+(async () => {
+  const saved = await loadJson("/api/menu");
+  let data = saved && saved.menu;
+  if (!Array.isArray(data) || !data.length) data = await loadJson("/menu-default.json");
+  renderMenu(Array.isArray(data) ? data : []);
+})();
 
 // ---- Hızlı butonlar ----
 const quick = document.getElementById("quick");
@@ -118,16 +109,20 @@ document.getElementById("mapLink").href =
   "https://www.openstreetmap.org/?mlat=" + BILGI.lat + "&mlon=" + BILGI.lon + "#map=17/" + BILGI.lat + "/" + BILGI.lon;
 
 // ---- Sekmeler ----
-const tabs = document.getElementById("tabs");
-const sections = [...document.querySelectorAll("main section[data-title]")];
-sections.forEach((s) => {
-  const a = el("a", null, s.dataset.title);
-  a.href = "#" + s.id;
-  a.dataset.target = s.id;
-  tabs.appendChild(a);
-});
-const links = [...tabs.querySelectorAll("a")];
+function buildTabs() {
+  tabs.replaceChildren();
+  sections = [...document.querySelectorAll("main section[data-title]")];
+  sections.forEach((s) => {
+    const a = el("a", null, s.dataset.title);
+    a.href = "#" + s.id;
+    a.dataset.target = s.id;
+    tabs.appendChild(a);
+  });
+  links = [...tabs.querySelectorAll("a")];
+  setActive();
+}
 function setActive() {
+  if (!sections.length) return;
   let current = sections[0];
   sections.forEach((s) => {
     if (s.getBoundingClientRect().top <= 90) current = s;
@@ -145,7 +140,6 @@ function setActive() {
   });
 }
 window.addEventListener("scroll", setActive, { passive: true });
-setActive();
 
 // ---- Rezervasyon formu ----
 const form = document.getElementById("resForm");
